@@ -3,3 +3,9 @@
 consultations.csv
 .env
 *.bak
+
+__pycache__/
+.DS_Store
+/logs.log
+/cron.log
+/index.html

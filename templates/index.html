@@ -1,29 +1,489 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Document</title>
+    <title>Marchés publics · Consultations</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 </head>
-<body>
-<ul>
-   {% for item in items %}
-        <li>id: {{ item.id }}</li>
-        <li>date de publication: {{ item.date_publication }}</li>
-        <li>reference: {{ item.reference }}</li>
-        <li>objet: {{ item.objet }}</li>
-        <li>acheteurs public: {{ item.acheteurs_public }}</li>
-        <li>lieux: {{ item.lieux }}</li>
-        <li>date_limite: {{ item.date_limite }}</li>
-        <li>estimation: {{ item.estimation }}</li>
-        <li>caution: {{ item.caution }}</li>
-        <li>url : <a href={{item.url}} > {{ item.url }} </a> </li>
-        <li>domaines: {{ item.domaines }}</li>
-        <li>justification: {{ item.justification }}</li>
-        <li>confidence: {{ item.confidence }}</li>
-        <br><br>
-   {% endfor %}
-</ul>
+{% set labels = {
+    'MATERIEL_INFORMATIQUE': 'Matériel informatique',
+    'LOGICIEL_SI': 'Logiciels & SI',
+    'CYBERSECURITE': 'Cybersécurité',
+    'TELECOM_RESEAU': 'Télécoms & réseaux',
+    'TRAVAUX_BTP': 'Travaux & BTP',
+    'MAINTENANCE': 'Maintenance',
+    'FORMATION': 'Formation',
+    'ETUDES_CONSEIL': 'Études & conseil',
+    'SANTE_MEDICAL': 'Santé & médical',
+    'MOBILIER_EQUIPEMENT': 'Mobilier & équipement',
+    'NETTOYAGE_GARDIENNAGE': 'Nettoyage & gardiennage',
+    'TRANSPORT_VEHICULES': 'Transport & véhicules',
+    'EVENEMENTIEL_COMMUNICATION': 'Événementiel & communication',
+    'AUTRE': 'Autre'
+} %}
+{% macro domain_label(key) -%}
+    [[ ({{ labels | tojson }})[{{ key }}] || {{ key }} ]]
+{%- endmacro %}
+<body class="bg-[#f5f7fa] text-sm leading-normal text-[#162e40]">
+<main id="app" v-cloak class="[&[v-cloak]]:hidden">
+    <header class="border-b border-[#dfe6eb] bg-white">
+        <div class="mx-auto flex h-[62px] w-[93%] max-w-[1200px] items-center justify-between sm:h-[72px]">
+            <div class="flex items-center gap-1.5 text-[17px] font-bold tracking-tight sm:gap-2.5 sm:text-[21px]">
+                <svg width="35" height="36" viewBox="0 0 36 36" aria-hidden="true">
+                    <rect width="36" height="36" rx="10" fill="#008477"/>
+                    <path d="M7 14 18 7l11 7zm2 12h18v2H9zM11 16h3v8h-3zm6 0h3v8h-3zm6 0h3v8h-3z" fill="white"/>
+                </svg>
+                Marchés publics
+            </div>
+            <button @click="showFavorites" :aria-pressed="filter.showFavorites"
+                class="flex cursor-pointer items-center gap-2 rounded-lg border border-[#d6dfe5] bg-white p-2 text-xs font-semibold enabled:hover:text-[#00504b] sm:px-3 sm:py-[9px] sm:text-sm aria-pressed:border-[#acdcd1] aria-pressed:bg-[#def5ee] aria-pressed:text-[#00786e]">
+                <svg class="size-[18px] shrink-0 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 15 8.5 22 9.5 17 14.5 18 22 12 18.5 6 22 7 14.5 2 9.5 9 8.5Z"/></svg> Favoris
+                <span class="rounded-md bg-[#edf2f5] px-2 py-px text-xs">[[ favoriteCount() ]]</span>
+            </button>
+        </div>
+    </header>
 
+    <div class="mx-auto w-[93%] max-w-[1200px]">
+        <div class="relative isolate my-4 overflow-hidden rounded-[18px] bg-linear-112 from-[#102f44] to-[#10535b] px-4 py-[21px] text-white sm:my-[26px] sm:px-9 sm:py-[31px]">
+            <svg class="absolute bottom-0 -right-[130px] -z-10 h-full max-w-none opacity-25 sm:opacity-70 min-[971px]:right-0 min-[971px]:opacity-100" viewBox="0 0 570 180" fill="none" aria-hidden="true">
+                <defs>
+                    <pattern id="windows" width="13" height="15" patternUnits="userSpaceOnUse">
+                        <path d="M3 12V6Q6 0 9 6V12Z" stroke="#74c6bc"/>
+                    </pattern>
+                    <pattern id="arches" width="32" height="50" patternUnits="userSpaceOnUse">
+                        <path d="M3 50V24Q1 12 16 6Q31 12 29 24V50M7 50V24Q5 14 16 10Q27 14 25 24V50" stroke="#74c6bc"/>
+                    </pattern>
+                    <g id="palm" stroke-linecap="round">
+                        <path d="M0 0Q-8-40 1-80Q-4-45 5 0ZM1-80Q-30-98-39-68Q-24-86 1-80Q-21-79-18-54Q-14-73 1-80Q22-76 24-57Q28-82 1-80Q26-94 40-73Q32-103 1-80Q7-101 24-104Q5-107 1-80Q-6-106-23-102Q-6-95 1-80Z"/>
+                    </g>
+                </defs>
+                <circle cx="384" cy="99" r="66" fill="#67c6b8" opacity=".17"/>
+                <g stroke="#73b8b4" opacity=".48">
+                    <path d="M0 170 107 117 144 130 240 71 344 128 471 52 570 100M46 180 178 111 275 151 407 91 570 146"/>
+                    <path d="M105 180V130H152V109H184V133H230V97H280V180M421 180V111H483V84H522V121H570" fill="#184d59"/>
+                    <path d="M184 48q8-1 11 6 3-9 13-10m-58 26q6-1 9 4 4-7 10-7m250-31q7 0 10 5 4-7 11-7"/>
+                </g>
+                <g stroke="#74c6bc" fill="#124651" opacity=".87">
+                    <path d="M287 180V52H335V180M284 52V46H338V52ZM293 46V39H329V46M300 39V24H322V39M299 24L311 12 323 24ZM311 12V2"/>
+                    <circle cx="311" cy="9" r="2"/>
+                    <path d="M292 58H330V105H292ZM292 110H330V166H292Z" fill="url(#windows)"/>
+                    <path d="M344 137V115H454V137M351 115Q352 84 399 69Q446 84 447 115ZM399 69V55M367 115Q370 85 399 69Q428 85 431 115M399 69V115"/>
+                    <path d="M224 180V135H483V180M221 135V129H486V135ZM239 129V118H280V129M452 129V118H475V129"/>
+                    <path d="M225 145H482V180H225Z" fill="url(#arches)"/>
+                    <path d="M363 180V122H435V180M358 122V116H440V122ZM374 180V155Q372 139 399 128Q426 139 424 155V180M381 180V155Q380 143 399 135Q418 143 417 155V180"/>
+                    <use href="#palm" transform="translate(197 184) scale(.83)"/>
+                    <use href="#palm" transform="translate(522 189) scale(1.27)"/>
+                    <use href="#palm" transform="translate(559 182) scale(.72)"/>
+                </g>
+            </svg>
+            <h1 class="mb-[19px] text-[23px] font-bold tracking-tight sm:text-[32px]">Explorer les consultations</h1>
+            <label class="flex items-center gap-2.5 rounded-[10px] bg-white px-4 text-[#586c7c] focus-within:outline-3 focus-within:outline-[#5cdac4] sm:w-3/5 sm:max-w-[540px]">
+                <svg class="size-[18px] shrink-0 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6"/></svg>
+                <input id="search" @input="updateSearch($event.target.value)" type="search"
+                    aria-label="Acheteur public, objet, référence ou lieu" placeholder="Acheteur public, objet, référence ou lieu…"
+                    class="w-full min-w-0 px-1 py-3.5 text-[15px] text-[#162e40] outline-none">
+            </label>
+        </div>
+
+        <div class="mb-10 grid items-start gap-3.5 min-[971px]:grid-cols-[282px_minmax(0,1fr)] min-[971px]:gap-[26px]">
+            <aside class="rounded-[14px] border border-[#dfe6eb] bg-white shadow-[0_2px_4px_#16364804]">
+                <input id="filters" type="checkbox" class="peer sr-only min-[971px]:hidden" aria-controls="filter-fields">
+                <label for="filters" class="flex cursor-pointer items-center gap-2.5 p-4 font-semibold peer-focus-visible:outline-2 peer-checked:[&>span]:rotate-180 min-[971px]:hidden">
+                    <svg class="size-[18px] shrink-0 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h4m6 0h10M2 18h10m6 0h4M12 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg> Filtres <span class="ml-auto">⌄</span>
+                </label>
+                <div id="filter-fields" class="hidden px-5 pb-5 peer-checked:block min-[971px]:block min-[971px]:pt-5">
+                    <h2 class="hidden items-center gap-2.5 text-[19px] font-bold tracking-tight min-[971px]:flex">
+                        <svg class="size-[18px] shrink-0 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h4m6 0h10M2 18h10m6 0h4M12 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg> Filtres
+                    </h2>
+                    <fieldset class="border-t border-[#dfe6eb] pt-4 min-[971px]:mt-4" aria-label="Domaines">
+                        <h3 class="font-semibold">Domaines</h3>
+                        <label v-for="domaine in domaines" :key="domaine.title" class="mt-[11px] flex cursor-pointer items-center gap-2.5 text-[#354d60]">
+                            <input @change="updateDomaines(domaine.title)" type="checkbox" :id="domaine.title" :checked="domaine.checked"
+                                class="size-4 shrink-0 cursor-pointer accent-[#00786e]">
+                            {{ domain_label('domaine.title') }}
+                        </label>
+                    </fieldset>
+                    <fieldset class="mt-[18px] border-t border-[#dfe6eb] pt-[17px]" aria-label="Estimation (DH)">
+                        <h3 class="font-semibold">Estimation (DH)</h3>
+                        <div class="mt-2.5 flex gap-2.5">
+                            <input @input="updateEstimationMin($event.target.value)" id="estimation-min" type="number" min="0" step="any"
+                                placeholder="Min" aria-label="Estimation min (DH)" class="w-full min-w-0 rounded-lg border border-[#d6dfe5] px-3 py-[9px] focus:outline-[#00786e]">
+                            <input @input="updateEstimationMax($event.target.value)" id="estimation-max" type="number" min="0" step="any"
+                                placeholder="Max" aria-label="Estimation max (DH)" class="w-full min-w-0 rounded-lg border border-[#d6dfe5] px-3 py-[9px] focus:outline-[#00786e]">
+                        </div>
+                    </fieldset>
+                    <fieldset class="mt-[18px] border-t border-[#dfe6eb] pt-[17px]" aria-label="Caution (DH)">
+                        <h3 class="font-semibold">Caution (DH)</h3>
+                        <div class="mt-2.5 flex gap-2.5">
+                            <input @input="updateCautionMin($event.target.value)" id="caution-min" type="number" min="0" step="any"
+                                placeholder="Min" aria-label="Caution min (DH)" class="w-full min-w-0 rounded-lg border border-[#d6dfe5] px-3 py-[9px] focus:outline-[#00786e]">
+                            <input @input="updateCautionMax($event.target.value)" id="caution-max" type="number" min="0" step="any"
+                                placeholder="Max" aria-label="Caution max (DH)" class="w-full min-w-0 rounded-lg border border-[#d6dfe5] px-3 py-[9px] focus:outline-[#00786e]">
+                        </div>
+                    </fieldset>
+
+                </div>
+            </aside>
+
+            <div class="min-w-0">
+                <div class="mb-[15px] flex flex-wrap items-center justify-between gap-2">
+                    <h2 aria-live="polite" class="text-base font-bold tracking-tight sm:text-[19px]">
+                        [[ count ]] [[ filter.showFavorites ? 'favori' : 'résultat' ]][[ count > 1 ? 's' : '' ]]
+                    </h2>
+                    <div role="group" aria-label="Date de publication" class="flex flex-wrap rounded-lg border border-[#d6dfe5] bg-white p-1 text-xs font-medium sm:text-[13px]">
+                        {% for handler, period, label in [('filterByYesterday', 'yesterday', 'Hier'), ('filterByLastWeek', 'last_week', '7 jours'), ('filterByLastMonth', 'last_month', '1 mois')] %}
+                        <button @click="{{ handler }}" :aria-pressed="selectedDateOption === '{{ period }}'"
+                            class="cursor-pointer rounded-md px-2 py-1.5 hover:text-[#00504b] aria-pressed:bg-[#def5ee] aria-pressed:text-[#00786e] sm:px-3">{{ label }}</button>
+                        {% endfor %}
+                    </div>
+                </div>
+                <p v-if="domaines.length && !consultations.length" class="rounded-[14px] border border-[#dfe6eb] bg-white shadow-[0_2px_4px_#16364804] mb-4 p-10 text-center">
+                    Aucune consultation trouvée sur cette page.
+                </p>
+                <article v-for="consultation in consultations" :key="consultation.id"
+                    class="rounded-[14px] border border-[#dfe6eb] bg-white shadow-[0_2px_4px_#16364804] mb-4 p-[15px] wrap-anywhere sm:px-6 sm:py-[21px]">
+                    <div class="flex items-center justify-between gap-2.5">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span v-for="domain in consultation.domaines.split('|')" class="rounded-md px-2.5 py-1 text-xs font-semibold"
+                                :class="domain === 'MAINTENANCE' ? 'bg-[#ebf0ff] text-[#425ea5]' : 'bg-[#e2f6f0] text-[#006f63]'">
+                                {{ domain_label('domain') }}
+                            </span>
+                            <span class="w-full text-[13px] text-[#586c7c] sm:ml-1.5 sm:w-auto">Réf. [[ consultation.reference ]]</span>
+                        </div>
+                        <button @click="toggleFavorite(consultation.id)" :aria-pressed="favoriteLabel(consultation.id).value === 'Unfavorite'"
+                            aria-label="Favori" title="Favori"
+                            class="cursor-pointer rounded-lg p-1.5 text-[#586c7c] hover:text-[#00504b] aria-pressed:bg-[#def5ee] aria-pressed:text-[#00786e] aria-pressed:[&>svg]:fill-current">
+                            <svg class="size-[21px] shrink-0 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 15 8.5 22 9.5 17 14.5 18 22 12 18.5 6 22 7 14.5 2 9.5 9 8.5Z"/></svg>
+                        </button>
+                    </div>
+                    <h3 class="my-2.5 text-base leading-snug font-bold tracking-[-0.25px] sm:text-lg sm:leading-snug">[[ consultation.objet ]]</h3>
+                    <div class="flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-[#586c7c]">
+                        <span class="flex min-w-0 items-center gap-2.5"><svg class="size-[16px] shrink-0 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V3h11v18m0-12h4v12M9 7h3m-3 4h3m-3 4h3"/></svg> [[ consultation.acheteurs_public ]]</span>
+                        <span v-if="consultation.lieux" class="flex min-w-0 items-center gap-2.5"><svg class="size-[16px] shrink-0 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22S4 15 4 10a8 8 0 1 1 16 0c0 5-8 12-8 12ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg> [[ consultation.lieux ]]</span>
+                    </div>
+                    <dl class="my-[18px] grid grid-cols-2 gap-y-3.5 rounded-[10px] bg-[#f6f8fa] py-[13px] sm:grid-cols-[1fr_1fr_1.25fr]">
+                        <div class="border-[#dfe6eb] px-2.5 sm:px-[18px]">
+                            <dt class="flex items-center gap-1.5 text-xs text-[#586c7c]"><svg class="size-[15px] shrink-0 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2zM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M5 12h.2M19 12h.2"/></svg> Estimation</dt>
+                            <dd class="mt-1 font-semibold sm:text-[15px]">[[ consultation.estimation ? Number(consultation.estimation).toLocaleString('fr-FR') + ' DH' : '—' ]]</dd>
+                        </div>
+                        <div class="border-l border-[#dfe6eb] px-2.5 sm:px-[18px]">
+                            <dt class="flex items-center gap-1.5 text-xs text-[#586c7c]"><svg class="size-[15px] shrink-0 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 6c0 9 3 13 9 16 6-3 9-7 9-16ZM8 12l3 3 5-6"/></svg> Caution</dt>
+                            <dd class="mt-1 font-semibold sm:text-[15px]">[[ consultation.caution ? Number(consultation.caution).toLocaleString('fr-FR') + ' DH' : '—' ]]</dd>
+                        </div>
+                        <div class="col-span-2 sm:col-span-1 sm:border-l border-[#dfe6eb] px-2.5 sm:px-[18px]">
+                            <dt class="flex items-center gap-1.5 text-xs text-[#586c7c]"><svg class="size-[15px] shrink-0 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M7 3v4m10-4v4"/></svg> Date limite</dt>
+                            <dd class="mt-1 font-semibold sm:text-[15px] text-[#ae4b22]">[[ consultation.date_limite ? new Date(consultation.date_limite).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }) : '—' ]]</dd>
+                        </div>
+
+                    </dl>
+                    <details>
+                        <summary class="cursor-pointer text-[13px] text-[#586c7c] hover:text-[#00504b] hover:underline">Détails du classement</summary>
+                        <p class="my-3">[[ consultation.justification ]]</p>
+                        <p class="text-[13px] text-[#586c7c]">Confiance · [[ consultation.confidence ]] — ID · [[ consultation.id ]]</p>
+                    </details>
+                    <footer class="mt-3.5 flex flex-wrap items-center gap-2.5 text-[13px] text-[#586c7c]">
+                        <span class="w-full sm:w-auto">Publié le [[ new Date(consultation.date_publication.replace(' ', 'T')).toLocaleDateString('fr-FR', { dateStyle: 'medium' }) ]]</span>
+                        <a v-if="consultation.url.startsWith('https://') || consultation.url.startsWith('http://')" :href="consultation.url"
+                            target="_blank" rel="noopener noreferrer" class="ml-auto flex items-center gap-2.5 font-semibold text-[#00786e] hover:text-[#00504b] hover:underline">
+                            Voir la consultation <svg class="size-[16px] shrink-0 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+                        </a>
+                        <button @click="remove(consultation.id)" title="Masquer la consultation" aria-label="Masquer la consultation" class="cursor-pointer p-1 hover:text-[#00504b]">
+                            <svg class="size-[16px] shrink-0 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15m-9 4v7m4-7v7"/></svg>
+                        </button>
+                    </footer>
+                </article>
+                <nav v-if="page > 1 || count > size" aria-label="Pagination" class="flex items-center justify-between">
+                    <button @click="previous" :disabled="page <= 1" class="flex cursor-pointer items-center gap-2 rounded-lg border border-[#d6dfe5] bg-white p-2 text-xs font-semibold enabled:hover:text-[#00504b] sm:px-3 sm:py-[9px] sm:text-sm disabled:cursor-default disabled:opacity-40">Précédent</button>
+                    Page [[ page ]]
+                    <button @click="next" :disabled="page * size >= count" class="flex cursor-pointer items-center gap-2 rounded-lg border border-[#d6dfe5] bg-white p-2 text-xs font-semibold enabled:hover:text-[#00504b] sm:px-3 sm:py-[9px] sm:text-sm disabled:cursor-default disabled:opacity-40">Suivant</button>
+                </nav>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    const { createApp, ref, watch, computed } = Vue;
+
+    let consultations = [];
+
+    const app = createApp({
+        setup: function () {
+            const domaines = ref([]);
+            const filteredConsultations = ref([]);
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+
+            const filter = ref({
+                estimation: {
+                    min: 0,
+                    max: Number.MAX_SAFE_INTEGER
+                },
+                caution: {
+                    min: 0,
+                    max: Number.MAX_SAFE_INTEGER
+                },
+                showFavorites: false,
+                date: {
+                    start: yesterday,
+                    end: yesterday,
+                },
+                search: ''
+            })
+
+            const store = ref({
+                deleted: localStorage.getItem('deleted') === null ? [] : JSON.parse(localStorage.getItem('deleted')),
+                favorites: localStorage.getItem('favorites') === null ? [] : JSON.parse(localStorage.getItem('favorites'))
+            })
+
+            const param = new URLSearchParams(window.location.search).get('page');
+            const page = ref(param === null ? 1 : Number(param));
+
+            const size = 10;
+
+            watch([domaines, filter, store], () => {
+                const selected = domaines.value.filter(domaine => domaine.checked).map(domaine => domaine.title);
+
+                const query = filter.value.search.trim().toLowerCase();
+                filteredConsultations.value = consultations
+                    .filter(consultation => consultation.domaines.split('|').some(domaine => selected.includes(domaine)))
+                    .filter(consultation => Number(consultation.estimation) >= Number(filter.value.estimation.min) && Number(consultation.estimation) <= Number(filter.value.estimation.max))
+                    .filter(consultation => Number(consultation.caution) >= Number(filter.value.caution.min) && Number(consultation.caution) <= Number(filter.value.caution.max))
+                    .filter(consultation => !store.value.deleted.includes(consultation.id))
+                    .filter(consultation => filter.value.showFavorites ? store.value.favorites.includes(consultation.id) : true)
+                    .filter(consultation => {
+                            return new Date(consultation.date_publication) >= filter.value.date.start
+                                && new Date(consultation.date_publication) <= filter.value.date.end;
+                        }
+                    )
+                    .filter(({ acheteurs_public, objet, reference, lieux }) =>
+                        [acheteurs_public, objet, reference, lieux].some(value =>
+                            value.toLowerCase().includes(query)
+                        )
+                    )
+            });
+
+            watch(page, () => {
+                const url = new URL(location.href);
+                url.searchParams.set('page', String(page.value))
+                history.replaceState(null, '', url);
+            })
+
+            fetch('/api').then(response => {
+                response.json().then(data => {
+                    domaines.value = data.domaines.map(domaine => ({
+                        title: domaine,
+                        checked: true,
+                    }));
+
+                    consultations = data.consultations;
+                });
+            });
+
+            const updateDomaines = (selected) => {
+                domaines.value = domaines.value.map(domaine => domaine.title === selected ? {
+                    ...domaine,
+                    checked: !domaine.checked
+                } : domaine);
+            }
+
+            const updateEstimationMin = (min) => {
+                filter.value = {
+                    ...filter.value,
+                    estimation: {
+                        ...filter.value.estimation,
+                        min: Number(min)
+                    }
+                };
+            }
+
+            const updateEstimationMax = (max) => {
+                filter.value = {
+                    ...filter.value,
+                    estimation: {
+                        ...filter.value.estimation,
+                        max: max === '' ? Number.MAX_SAFE_INTEGER : Number(max)
+                    }
+                };
+            }
+
+            const updateCautionMin = (min) => {
+                filter.value = {
+                    ...filter.value,
+                    caution: {
+                        ...filter.value.caution,
+                        min: Number(min)
+                    }
+                };
+            }
+
+            const updateCautionMax = (max) => {
+                filter.value = {
+                    ...filter.value,
+                    caution: {
+                        ...filter.value.caution,
+                        max: max === '' ? Number.MAX_SAFE_INTEGER : Number(max)
+                    }
+                };
+            }
+
+            const remove = (id) => {
+                const set = new Set(store.value.deleted);
+                set.add(id);
+                store.value = {
+                    favorites: store.value.favorites.filter(i => i !== id),
+                    deleted: [...set]
+                }
+                localStorage.setItem('deleted', JSON.stringify(store.value.deleted));
+                localStorage.setItem('favorites', JSON.stringify(store.value.favorites));
+            }
+
+            const toggleFavorite = (id) => {
+                if (store.value.favorites.includes(id)) {
+                    store.value = {
+                        ...store.value,
+                        favorites: store.value.favorites.filter(i => i !== id)
+                    }
+                } else {
+                    store.value = {
+                        ...store.value,
+                        favorites: [...store.value.favorites, id]
+                    }
+                }
+
+                localStorage.setItem('favorites', JSON.stringify(store.value.favorites));
+            }
+
+            const pagedConsultations = () => computed(() => {
+                return filteredConsultations.value.slice((page.value - 1) * size, (page.value - 1) * size + size)
+            })
+
+            const favoriteLabel = (id) => computed(() => {
+                return store.value.favorites.includes(id) ? 'Unfavorite' : 'Favorite';
+            })
+
+            const favoriteCount = () => computed(() => {
+                return store.value.favorites.length;
+            })
+
+            const count = computed(() => filteredConsultations.value.length)
+
+            const selectedDateOption = computed(() => {
+                if (filter.value.date.start === yesterday) {
+                    return 'yesterday';
+                } else {
+                    const start = new Date(today);
+                    start.setDate(start.getDate() - 7);
+
+                    if (filter.value.date.start.toString() === start.toString()) {
+                        return 'last_week';
+                    } else {
+                        const start = new Date(today);
+                        start.setMonth(start.getMonth() - 1);
+
+                        if (filter.value.date.start.toString() === start.toString()) {
+                            return 'last_month';
+                        }
+                    }
+                }
+
+            });
+
+            const showFavorites = () => {
+                filter.value = {
+                    ...filter.value,
+                    showFavorites: !filter.value.showFavorites
+                }
+            }
+
+            const previous = () => {
+                page.value = page.value - 1;
+            };
+
+            const next = () => {
+                page.value = page.value + 1;
+            };
+
+            const filterByYesterday = () => {
+                filter.value = {
+                    ...filter.value,
+                    date: {
+                        start: yesterday,
+                        end: yesterday
+                    }
+                }
+            }
+
+            const filterByLastWeek = () => {
+                const start = new Date(today);
+                start.setDate(start.getDate() - 7);
+
+                filter.value = {
+                    ...filter.value,
+                    date: {
+                        start: start,
+                        end: yesterday
+                    }
+                }
+            }
+
+            const filterByLastMonth = () => {
+                const start = new Date(today);
+                start.setMonth(start.getMonth() - 1);
+
+                filter.value = {
+                    ...filter.value,
+                    date: {
+                        start: start,
+                        end: yesterday
+                    }
+                }
+            }
+
+            const updateSearch = (value) => {
+                page.value = 1;
+                filter.value = {
+                    ...filter.value,
+                    search: value
+                }
+            }
+
+            return {
+                domaines,
+                consultations: pagedConsultations(),
+                updateDomaines,
+                updateEstimationMin,
+                updateEstimationMax,
+                updateCautionMin,
+                updateCautionMax,
+                filter,
+                remove,
+                toggleFavorite,
+                favoriteLabel,
+                favoriteCount,
+                showFavorites,
+                page,
+                previous,
+                next,
+                count,
+                size,
+                filterByYesterday,
+                filterByLastWeek,
+                filterByLastMonth,
+                updateSearch,
+                selectedDateOption
+            };
+        }
+    });
+
+    app.config.compilerOptions.delimiters = ['[[', ']]'];
+
+    app.mount('#app');
+</script>
 </body>
 </html>
