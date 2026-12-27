@@ -40,7 +40,7 @@
             <button @click="showFavorites" :aria-pressed="filter.showFavorites"
                 class="flex cursor-pointer items-center gap-2 rounded-lg border border-[#d6dfe5] bg-white p-2 text-xs font-semibold enabled:hover:text-[#00504b] sm:px-3 sm:py-[9px] sm:text-sm aria-pressed:border-[#acdcd1] aria-pressed:bg-[#def5ee] aria-pressed:text-[#00786e]">
                 <svg class="size-[18px] shrink-0 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 15 8.5 22 9.5 17 14.5 18 22 12 18.5 6 22 7 14.5 2 9.5 9 8.5Z"/></svg> Favoris
-                <span class="rounded-md bg-[#edf2f5] px-2 py-px text-xs">[[ favoriteCount() ]]</span>
+                <span class="rounded-md bg-[#edf2f5] px-2 py-px text-xs">[[ favoriteCount ]]</span>
             </button>
         </div>
     </header>
@@ -238,7 +238,7 @@
 
             const store = ref({
                 deleted: localStorage.getItem('deleted') === null ? [] : JSON.parse(localStorage.getItem('deleted')),
-                favorites: localStorage.getItem('favorites') === null ? [] : JSON.parse(localStorage.getItem('favorites'))
+                favorites: []
             })
 
             const param = new URLSearchParams(window.location.search).get('page');
@@ -275,6 +275,7 @@
             })
 
             fetch('/api').then(response => {
+                if (!response.ok) return;
                 response.json().then(data => {
                     domaines.value = data.domaines.map(domaine => ({
                         title: domaine,
@@ -282,6 +283,10 @@
                     }));
 
                     consultations = data.consultations;
+                    const ids = new Set(consultations.map(item => item.id));
+                    const saved = JSON.parse(localStorage.getItem('favorites') ?? '[]');
+                    store.value.favorites = saved.filter(id => ids.has(id) && !store.value.deleted.includes(id));
+                    localStorage.setItem('favorites', JSON.stringify(store.value.favorites));
                 });
             });
 
@@ -367,9 +372,7 @@
                 return store.value.favorites.includes(id) ? 'Unfavorite' : 'Favorite';
             })
 
-            const favoriteCount = () => computed(() => {
-                return store.value.favorites.length;
-            })
+            const favoriteCount = computed(() => store.value.favorites.length)
 
             const count = computed(() => filteredConsultations.value.length)
 

@@ -17,9 +17,11 @@ def page_state(soup):
 def get_id(url):
     return f'marchespublics:{parse_qs(urlparse(url).query)["refConsultation"][0]}'
 
+
 months = {
     'Jan': 1,
     'Feb': 2,
+    'Fév': 2,
     'Mar': 3,
     'Apr': 4,
     'May': 5,
@@ -31,6 +33,7 @@ months = {
     'Nov': 11,
     'Dec': 12,
 }
+
 
 class ConsultationListParser:
     def __init__(self, soup: BeautifulSoup):
@@ -96,8 +99,8 @@ class ConsultationListParser:
         return int(self.soup.select_one(selectors["pages"]).text)
 
     def collect_consultation_page(
-        self,
-        page,
+            self,
+            page,
     ):
 
         start = perf_counter()

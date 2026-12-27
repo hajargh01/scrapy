@@ -67,3 +67,5 @@ def fetch_consultations(page):
 
     if response.status_code != http.client.OK:
         raise FetchException("could not fetch")
+
+    return response
