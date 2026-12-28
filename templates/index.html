@@ -282,7 +282,9 @@
                         checked: true,
                     }));
 
-                    consultations = data.consultations;
+                    consultations = data.consultations.sort((a, b) =>
+                        b.date_publication.localeCompare(a.date_publication)
+                    );
                     const ids = new Set(consultations.map(item => item.id));
                     const saved = JSON.parse(localStorage.getItem('favorites') ?? '[]');
                     store.value.favorites = saved.filter(id => ids.has(id) && !store.value.deleted.includes(id));
